@@ -1,0 +1,80 @@
+<view class="page">
+  <!-- 搜索栏 -->
+  <view class="search-bar">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input 
+        class="search-input" 
+        placeholder="搜索门店名称" 
+        bindinput="onSearch"
+        value="{{searchKeyword}}"
+      />
+    </view>
+  </view>
+
+  <!-- 区域筛选 -->
+  <view class="region-tabs">
+    <view 
+      class="region-tab {{selectedRegion === 'all' ? 'active' : ''}}" 
+      bindtap="selectRegion"
+      data-region="all"
+    >全部</view>
+    <view 
+      class="region-tab {{selectedRegion === item ? 'active' : ''}}" 
+      wx:for="{{regions}}"
+      wx:key="this"
+      bindtap="selectRegion"
+      data-region="{{item}}"
+    >{{item}}</view>
+  </view>
+
+  <!-- 门店列表 -->
+  <view class="store-list">
+    <block wx:for="{{groupedStores}}" wx:key="region">
+      <view class="region-group">
+        <view class="region-header">
+          <text class="region-name">{{item.region}}</text>
+          <text class="region-count">{{item.stores.length}}家</text>
+        </view>
+
+        <view class="store-table">
+          <!-- 表头 -->
+          <view class="table-header">
+            <text class="col-name">门店名称</text>
+            <text class="col-manager">店长</text>
+            <text class="col-status">状态</text>
+            <text class="col-action">操作</text>
+          </view>
+
+          <!-- 数据行 -->
+          <view 
+            class="table-row {{store.hasProblem ? 'warning' : ''}}"
+            wx:for="{{item.stores}}"
+            wx:key="_id"
+            wx:for-item="store"
+          >
+            <view class="col-name">
+              <text class="store-name">{{store.name}}</text>
+              <text class="store-address">{{store.address}}</text>
+            </view>
+            <text class="col-manager">{{store.managerName}}</text>
+            <view class="col-status">
+              <view class="status-badge {{store.status}}">
+                {{store.statusText}}
+              </view>
+            </view>
+            <view class="col-action">
+              <text class="action-link" bindtap="viewStore" data-id="{{store._id}}">详情</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{groupedStores.length === 0}}">
+    <view class="empty-icon">🏪</view>
+    <view class="empty-text">暂无门店数据</view>
+  </view>
+</view>

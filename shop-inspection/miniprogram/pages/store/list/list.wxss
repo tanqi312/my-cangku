@@ -1,0 +1,192 @@
+.page {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+/* 搜索栏 */
+.search-bar {
+  background: #ffffff;
+  padding: 24rpx;
+}
+
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #f5f5f5;
+  border-radius: 40rpx;
+  padding: 16rpx 24rpx;
+}
+
+.search-icon {
+  font-size: 32rpx;
+  margin-right: 16rpx;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+/* 区域标签 */
+.region-tabs {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  background: #ffffff;
+  border-bottom: 1rpx solid #f0f0f0;
+  overflow-x: auto;
+}
+
+.region-tab {
+  padding: 12rpx 28rpx;
+  background: #f5f5f5;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: #666666;
+  white-space: nowrap;
+  transition: all 0.3s;
+}
+
+.region-tab.active {
+  background: #1890ff;
+  color: #ffffff;
+}
+
+/* 门店列表 */
+.store-list {
+  padding: 24rpx;
+}
+
+.region-group {
+  margin-bottom: 32rpx;
+}
+
+.region-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.region-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333333;
+}
+
+.region-count {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* 表格样式 */
+.store-table {
+  background: #ffffff;
+  border-radius: 16rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.table-header {
+  display: flex;
+  padding: 20rpx 24rpx;
+  background: #fafafa;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.table-header text {
+  font-size: 24rpx;
+  color: #999999;
+  font-weight: 500;
+}
+
+.table-row {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.table-row:last-child {
+  border-bottom: none;
+}
+
+.table-row.warning {
+  background: #fffbe6;
+}
+
+.col-name {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.store-name {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #333333;
+}
+
+.store-address {
+  font-size: 22rpx;
+  color: #999999;
+}
+
+.col-manager {
+  flex: 1;
+  font-size: 26rpx;
+  color: #666666;
+  text-align: center;
+}
+
+.col-status {
+  flex: 0.8;
+  text-align: center;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+}
+
+.status-badge.normal {
+  background: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+}
+
+.status-badge.warning {
+  background: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+}
+
+.col-action {
+  flex: 0.8;
+  text-align: center;
+}
+
+.action-link {
+  font-size: 26rpx;
+  color: #1890ff;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 200rpx 0;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999999;
+}

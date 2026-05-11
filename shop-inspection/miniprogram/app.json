@@ -1,0 +1,49 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/task/list/list",
+    "pages/task/create/create",
+    "pages/task/detail/detail",
+    "pages/task/inspect/inspect",
+    "pages/store/list/list",
+    "pages/store/detail/detail",
+    "pages/problem/list/list",
+    "pages/problem/detail/detail",
+    "pages/problem/fix/fix",
+    "pages/report/export/export",
+    "pages/mine/mine"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1890ff",
+    "navigationBarTitleText": "巡店助手",
+    "navigationBarTextStyle": "white"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#1890ff",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/task/list/list",
+        "text": "任务"
+      },
+      {
+        "pagePath": "pages/problem/list/list",
+        "text": "问题"
+      },
+      {
+        "pagePath": "pages/mine/mine",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

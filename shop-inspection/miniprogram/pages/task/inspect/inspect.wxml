@@ -1,0 +1,124 @@
+<view class="page">
+  <!-- 任务信息头部 -->
+  <view class="task-header">
+    <view class="store-info">
+      <text class="store-name">{{taskInfo.storeName}}</text>
+      <text class="store-address">{{taskInfo.storeAddress}}</text>
+    </view>
+    <view class="task-date">
+      <text>{{taskInfo.planDate}}</text>
+    </view>
+  </view>
+
+  <!-- 检查进度 -->
+  <view class="progress-bar">
+    <view class="progress-info">
+      <text>检查进度</text>
+      <text class="progress-text">{{currentCategoryIndex + 1}}/{{categories.length}}</text>
+    </view>
+    <view class="progress-track">
+      <view class="progress-fill" style="width: {{(currentCategoryIndex + 1) / categories.length * 100}}%"></view>
+    </view>
+  </view>
+
+  <!-- 当前检查类别 -->
+  <view class="category-section">
+    <view class="category-header">
+      <text class="category-name">{{currentCategory.name}}</text>
+      <text class="category-count">{{currentCategory.items.length}}项</text>
+    </view>
+
+    <!-- 检查项列表 -->
+    <view class="checklist">
+      <view 
+        class="check-item {{item.status}}"
+        wx:for="{{currentCategory.items}}"
+        wx:key="index"
+      >
+        <view class="item-content" bindtap="toggleItem" data-index="{{index}}">
+          <view class="item-status">
+            <text wx:if="{{item.status === 'pass'}}">✓</text>
+            <text wx:elif="{{item.status === 'fail'}}">✗</text>
+            <text wx:else>{{index + 1}}</text>
+          </view>
+          <view class="item-text">
+            <text class="item-name">{{item.name}}</text>
+          </view>
+        </view>
+
+        <!-- 评分操作 -->
+        <view class="item-actions" wx:if="{{item.expanded}}">
+          <view class="action-buttons">
+            <view 
+              class="action-btn pass {{item.status === 'pass' ? 'active' : ''}}"
+              bindtap="setItemScore"
+              data-index="{{index}}"
+              data-status="pass"
+            >
+              <text class="action-icon">✓</text>
+              <text>合格</text>
+            </view>
+            <view 
+              class="action-btn fail {{item.status === 'fail' ? 'active' : ''}}"
+              bindtap="setItemScore"
+              data-index="{{index}}"
+              data-status="fail"
+            >
+              <text class="action-icon">✗</text>
+              <text>不合格</text>
+            </view>
+          </view>
+
+          <!-- 问题描述 -->
+          <view class="problem-form" wx:if="{{item.status === 'fail'}}">
+            <textarea 
+              class="problem-input"
+              placeholder="描述问题（选填）"
+              bindinput="onProblemDesc"
+              data-index="{{index}}"
+              value="{{item.description}}"
+              maxlength="100"
+            />
+            
+            <!-- 添加照片 -->
+            <view class="photo-section">
+              <text class="photo-label">添加问题照片</text>
+              <view class="photo-list">
+                <view class="photo-item" wx:for="{{item.images}}" wx:key="this" wx:for-item="img">
+                  <image src="{{img}}" mode="aspectFill" bindtap="previewImage" data-url="{{img}}"></image>
+                  <view class="photo-remove" bindtap="removeImage" data-index="{{index}}" data-img-index="{{idx}}">×</view>
+                </view>
+                <view class="photo-add" bindtap="chooseImage" data-index="{{index}}" wx:if="{{!item.images || item.images.length < 3}}">
+                  <text class="add-icon">+</text>
+                  <text class="add-text">拍照</text>
+                </view>
+              </view>
+              <text class="photo-tip">最多上传3张</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导航按钮 -->
+  <view class="nav-buttons">
+    <button 
+      class="nav-btn prev" 
+      bindtap="prevCategory"
+      wx:if="{{currentCategoryIndex > 0}}"
+    >上一项</button>
+    
+    <button 
+      class="nav-btn {{currentCategoryIndex === categories.length - 1 ? 'submit' : 'next'}}"
+      bindtap="{{currentCategoryIndex === categories.length - 1 ? 'submitInspection' : 'nextCategory'}}"
+    >
+      {{currentCategoryIndex === categories.length - 1 ? '提交检查' : '下一项'}}
+    </button>
+  </view>
+
+  <!-- 临时保存提示 -->
+  <view class="save-tip" wx:if="{{hasUnsavedChanges}}">
+    <text>检查结果已自动保存</text>
+  </view>
+</view>

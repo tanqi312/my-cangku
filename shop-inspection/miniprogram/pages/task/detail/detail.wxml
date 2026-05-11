@@ -1,0 +1,128 @@
+<view class="page">
+  <!-- 任务信息头部 -->
+  <view class="task-header-card">
+    <view class="store-info">
+      <text class="store-name">{{taskInfo.storeName}}</text>
+      <text class="store-address">{{taskInfo.storeAddress}}</text>
+    </view>
+    <view class="task-status {{taskInfo.status}}">{{taskInfo.statusText}}</view>
+  </view>
+
+  <!-- 基本信息 -->
+  <view class="card">
+    <view class="card-title">基本信息</view>
+    <view class="info-table">
+      <view class="info-row">
+        <text class="info-label">计划日期</text>
+        <text class="info-value">{{taskInfo.planDate}}</text>
+      </view>
+      <view class="info-row">
+        <text class="info-label">督导</text>
+        <text class="info-value">{{taskInfo.supervisorName}}</text>
+      </view>
+      <view class="info-row" wx:if="{{taskInfo.completedTime}}">
+        <text class="info-label">完成时间</text>
+        <text class="info-value">{{taskInfo.completedTime}}</text>
+      </view>
+      <view class="info-row" wx:if="{{taskInfo.remark}}">
+        <text class="info-label">备注</text>
+        <text class="info-value">{{taskInfo.remark}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 评分结果 -->
+  <view class="card" wx:if="{{taskInfo.status === 'completed'}}">
+    <view class="card-title">评分结果</view>
+    <view class="score-display">
+      <view class="score-circle">
+        <text class="score-value">{{taskInfo.score}}</text>
+        <text class="score-label">分</text>
+      </view>
+      <view class="score-level {{taskInfo.scoreLevelClass}}">{{taskInfo.scoreLevel}}</view>
+    </view>
+
+    <!-- 分类得分 -->
+    <view class="category-scores">
+      <view class="category-score-item" wx:for="{{taskInfo.categoryScores}}" wx:key="name">
+        <text class="category-name">{{item.name}}</text>
+        <view class="category-bar">
+          <view class="category-fill" style="width: {{item.percentage}}%; background: {{item.color}}"></view>
+        </view>
+        <text class="category-value">{{item.passCount}}/{{item.totalCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 检查详情 -->
+  <view class="card" wx:if="{{taskInfo.status === 'completed'}}">
+    <view class="card-title">检查详情</view>
+    
+    <view class="category-list">
+      <view class="category-block" wx:for="{{taskInfo.inspections}}" wx:key="name">
+        <view class="category-header" bindtap="toggleCategory" data-index="{{index}}">
+          <text class="category-name">{{item.name}}</text>
+          <text class="category-summary">{{item.passCount}}项合格 / {{item.totalCount}}项</text>
+          <text class="toggle-icon {{item.expanded ? 'expanded' : ''}}">›</text>
+        </view>
+        
+        <view class="category-detail" wx:if="{{item.expanded}}">
+          <view class="check-item {{check.status}}" wx:for="{{item.items}}" wx:key="name">
+            <text class="check-status">{{check.status === 'pass' ? '✓' : '✗'}}</text>
+            <text class="check-name">{{check.name}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 问题列表 -->
+  <view class="card" wx:if="{{taskInfo.problems && taskInfo.problems.length > 0}}">
+    <view class="card-title">
+      <text>发现问题</text>
+      <text class="problem-count">{{taskInfo.problems.length}}个</text>
+    </view>
+    
+    <view class="problem-list">
+      <view class="problem-item" wx:for="{{taskInfo.problems}}" wx:key="index" bindtap="goToProblem" data-id="{{item._id}}">
+        <view class="problem-header">
+          <view class="problem-category">
+            <text class="category-tag">{{item.category}}</text>
+          </view>
+          <view class="problem-status {{item.status}}">{{item.statusText}}</view>
+        </view>
+        
+        <view class="problem-content">
+          <text class="problem-desc">{{item.description}}</text>
+        </view>
+        
+        <view class="problem-images" wx:if="{{item.images && item.images.length > 0}}">
+          <image 
+            wx:for="{{item.images}}" 
+            wx:key="this"
+            src="{{img}}" 
+            mode="aspectFill"
+            bindtap="previewImage"
+            data-url="{{img}}"
+          ></image>
+        </view>
+        
+        <view class="problem-footer">
+          <text class="problem-time">{{item.createTime}}</text>
+          <text class="problem-deadline" wx:if="{{item.deadline}}">整改期限：{{item.deadline}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-bar" wx:if="{{taskInfo.status !== 'completed'}}">
+    <button class="btn-primary" bindtap="startInspect">开始巡店</button>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="bottom-actions">
+    <button class="btn-share" open-type="share">分享报告</button>
+    <button class="btn-export" bindtap="exportReport">导出报告</button>
+  </view>
+</view>

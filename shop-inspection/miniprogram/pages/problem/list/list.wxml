@@ -1,0 +1,150 @@
+<view class="page">
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view 
+        class="filter-tab {{filter.status === 'all' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="all"
+      >全部</view>
+      <view 
+        class="filter-tab {{filter.status === 'pending' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="pending"
+      >待整改</view>
+      <view 
+        class="filter-tab {{filter.status === 'fixed' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="fixed"
+      >已整改</view>
+      <view 
+        class="filter-tab {{filter.status === 'approved' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="approved"
+      >已通过</view>
+    </view>
+  </view>
+
+  <!-- 问题统计 -->
+  <view class="stats-row">
+    <view class="stat-item">
+      <text class="stat-value danger">{{stats.pending}}</text>
+      <text class="stat-label">待整改</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value warning">{{stats.fixed}}</text>
+      <text class="stat-label">已整改</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value success">{{stats.approved}}</text>
+      <text class="stat-label">已通过</text>
+    </view>
+  </view>
+
+  <!-- 问题列表 -->
+  <view class="problem-list" wx:if="{{problems.length > 0}}">
+    <view 
+      class="problem-card {{item.isOverdue ? 'overdue' : ''}}"
+      wx:for="{{problems}}"
+      wx:key="_id"
+      bindtap="goToDetail"
+      data-id="{{item._id}}"
+    >
+      <!-- 问题头部 -->
+      <view class="problem-header">
+        <view class="problem-category">
+          <text class="category-tag">{{item.category}}</text>
+        </view>
+        <view class="problem-status {{item.status}}">
+          <text class="status-dot" wx:if="{{item.status === 'pending'}}"></text>
+          {{item.statusText}}
+        </view>
+      </view>
+
+      <!-- 问题描述 -->
+      <view class="problem-desc">{{item.description}}</view>
+
+      <!-- 问题图片 -->
+      <view class="problem-images" wx:if="{{item.images && item.images.length > 0}}">
+        <image 
+          wx:for="{{item.images}}" 
+          wx:key="this"
+          src="{{img}}"
+          mode="aspectFill"
+          bindtap="previewImage"
+          data-url="{{img}}"
+          data-urls="{{item.images}}"
+        ></image>
+      </view>
+
+      <!-- 问题信息 -->
+      <view class="problem-meta">
+        <view class="meta-item">
+          <text class="meta-icon">🏪</text>
+          <text class="meta-text">{{item.storeName}}</text>
+        </view>
+        <view class="meta-item">
+          <text class="meta-icon">📅</text>
+          <text class="meta-text">{{item.createTime}}</text>
+        </view>
+      </view>
+
+      <!-- 整改期限 -->
+      <view class="deadline-bar" wx:if="{{item.deadline && item.status === 'pending'}}">
+        <view class="deadline-info">
+          <text class="deadline-label">整改期限：</text>
+          <text class="deadline-value {{item.isOverdue ? 'overdue' : ''}}">{{item.deadline}}</text>
+          <text class="deadline-tip" wx:if="{{item.isOverdue}}">已逾期 {{item.overdueDays}} 天</text>
+          <text class="deadline-tip" wx:elif="{{item.remainingDays <= 2}}">还剩 {{item.remainingDays}} 天</text>
+        </view>
+        <view class="deadline-progress">
+          <view class="progress-track">
+            <view class="progress-fill" style="width: {{item.progress}}%"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 整改信息 -->
+      <view class="fix-info" wx:if="{{item.status === 'fixed' || item.status === 'approved'}}">
+        <view class="fix-header">
+          <text class="fix-label">整改说明</text>
+          <text class="fix-time">{{item.fixTime}}</text>
+        </view>
+        <view class="fix-desc">{{item.fixDescription}}</view>
+        <view class="fix-images" wx:if="{{item.fixImages && item.fixImages.length > 0}}">
+          <image 
+            wx:for="{{item.fixImages}}" 
+            wx:key="this"
+            src="{{img}}"
+            mode="aspectFill"
+            bindtap="previewImage"
+            data-url="{{img}}"
+            data-urls="{{item.fixImages}}"
+          ></image>
+        </view>
+      </view>
+
+      <!-- 操作按钮 -->
+      <view class="problem-actions" wx:if="{{item.status === 'pending'}}">
+        <button class="action-btn primary" bindtap="submitFix" data-id="{{item._id}}">
+          提交整改
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">✅</view>
+    <view class="empty-text">暂无问题</view>
+    <view class="empty-desc">继续保持，加油！</view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore && problems.length > 0}}">
+    <text wx:if="{{loading}}">加载中...</text>
+    <text wx:else bindtap="loadMore">加载更多</text>
+  </view>
+</view>

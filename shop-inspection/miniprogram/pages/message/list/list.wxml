@@ -1,0 +1,61 @@
+<view class="page">
+  <!-- 页面标题 -->
+  <view class="page-header">
+    <text class="page-title">消息通知</text>
+    <text class="mark-all" bindtap="markAllRead" wx:if="{{unreadCount > 0}}">全部已读</text>
+  </view>
+
+  <!-- 消息列表 -->
+  <view class="message-list" wx:if="{{messages.length > 0}}">
+    <!-- 按日期分组 -->
+    <block wx:for="{{groupedMessages}}" wx:key="date">
+      <view class="date-header">{{item.date}}</view>
+      
+      <view 
+        class="message-card {{msg.read ? '' : 'unread'}}"
+        wx:for="{{item.messages}}"
+        wx:key="_id"
+        wx:for-item="msg"
+        bindtap="goToMessage"
+        data-message="{{msg}}"
+      >
+        <!-- 消息图标 -->
+        <view class="message-icon {{msg.type}}">
+          <text class="icon-text">{{msg.icon}}</text>
+        </view>
+
+        <!-- 消息内容 -->
+        <view class="message-content">
+          <view class="message-header">
+            <text class="message-title">{{msg.title}}</text>
+            <text class="message-time">{{msg.time}}</text>
+          </view>
+          <text class="message-desc">{{msg.content}}</text>
+          
+          <!-- 快捷操作 -->
+          <view class="quick-actions" wx:if="{{msg.action}}">
+            <view class="action-tag {{msg.action.type}}" bindtap="handleAction" data-action="{{msg.action}}">
+              {{msg.action.text}}
+            </view>
+          </view>
+        </view>
+
+        <!-- 未读标记 -->
+        <view class="unread-dot" wx:if="{{!msg.read}}"></view>
+      </view>
+    </block>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">🔔</view>
+    <view class="empty-text">暂无消息</view>
+    <view class="empty-desc">您会在这里收到巡店任务和问题通知</view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view class="load-more" wx:if="{{hasMore && messages.length > 0}}">
+    <text wx:if="{{loading}}">加载中...</text>
+    <text wx:else bindtap="loadMore">加载更多</text>
+  </view>
+</view>

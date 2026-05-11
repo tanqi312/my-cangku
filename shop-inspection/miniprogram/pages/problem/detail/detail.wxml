@@ -1,0 +1,145 @@
+<view class="page">
+  <!-- 问题详情头部 -->
+  <view class="problem-header">
+    <view class="header-content">
+      <view class="category-tag">{{problemInfo.category}}</view>
+      <view class="problem-status {{problemInfo.status}}">{{problemInfo.statusText}}</view>
+    </view>
+    <view class="problem-desc">{{problemInfo.description}}</view>
+  </view>
+
+  <!-- 问题图片 -->
+  <view class="section" wx:if="{{problemInfo.images && problemInfo.images.length > 0}}">
+    <view class="section-title">问题照片</view>
+    <view class="image-grid">
+      <image 
+        wx:for="{{problemInfo.images}}"
+        wx:key="this"
+        src="{{img}}"
+        mode="aspectFill"
+        class="problem-image"
+        bindtap="previewImage"
+        data-url="{{img}}"
+      ></image>
+    </view>
+  </view>
+
+  <!-- 原始问题信息 -->
+  <view class="section">
+    <view class="section-title">问题信息</view>
+    <view class="info-list">
+      <view class="info-item">
+        <text class="info-label">所属门店</text>
+        <text class="info-value">{{problemInfo.storeName}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">发现时间</text>
+        <text class="info-value">{{problemInfo.createTime}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">巡店督导</text>
+        <text class="info-value">{{problemInfo.supervisorName}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">整改期限</text>
+        <text class="info-value deadline {{problemInfo.isOverdue ? 'overdue' : ''}}">
+          {{problemInfo.deadline}}
+          <text wx:if="{{problemInfo.isOverdue}}" class="overdue-tag">已逾期</text>
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 整改表单（仅待整改状态显示） -->
+  <view class="section fix-section" wx:if="{{problemInfo.status === 'pending'}}">
+    <view class="section-title">提交整改</view>
+    
+    <!-- 整改说明 -->
+    <view class="form-item">
+      <view class="form-label">整改说明 <text class="required">*</text></view>
+      <textarea 
+        class="fix-input"
+        placeholder="请详细描述整改措施和结果"
+        bindinput="onFixDescChange"
+        value="{{fixForm.description}}"
+        maxlength="200"
+      />
+      <view class="word-count">{{fixForm.description.length || 0}}/200</view>
+    </view>
+
+    <!-- 整改照片 -->
+    <view class="form-item">
+      <view class="form-label">整改照片 <text class="required">*</text></view>
+      <view class="image-upload-list">
+        <view class="upload-item" wx:for="{{fixForm.images}}" wx:key="this">
+          <image src="{{item}}" mode="aspectFill"></image>
+          <view class="remove-btn" bindtap="removeFixImage" data-index="{{index}}">×</view>
+        </view>
+        <view class="add-upload" bindtap="chooseFixImage" wx:if="{{fixForm.images.length < 3}}">
+          <text class="add-icon">+</text>
+          <text class="add-text">拍照</text>
+        </view>
+      </view>
+      <view class="upload-tip">请上传整改后的照片，至少1张</view>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button 
+      class="submit-btn {{isValid ? '' : 'disabled'}}"
+      bindtap="submitFix"
+      disabled="{{!isValid || submitting}}"
+    >
+      {{submitting ? '提交中...' : '提交整改'}}
+    </button>
+  </view>
+
+  <!-- 整改记录 -->
+  <view class="section" wx:if="{{problemInfo.status !== 'pending'}}">
+    <view class="section-title">整改记录</view>
+    
+    <view class="fix-record">
+      <view class="record-header">
+        <text class="record-time">{{problemInfo.fixTime}}</text>
+        <text class="record-status {{problemInfo.status}}">{{problemInfo.statusText}}</text>
+      </view>
+      
+      <view class="record-content">
+        <view class="record-label">整改说明</view>
+        <view class="record-text">{{problemInfo.fixDescription}}</view>
+      </view>
+
+      <view class="record-images" wx:if="{{problemInfo.fixImages && problemInfo.fixImages.length > 0}}">
+        <view class="record-label">整改照片</view>
+        <view class="image-list">
+          <image 
+            wx:for="{{problemInfo.fixImages}}"
+            wx:key="this"
+            src="{{img}}"
+            mode="aspectFill"
+            bindtap="previewFixImage"
+            data-url="{{img}}"
+          ></image>
+        </view>
+      </view>
+
+      <!-- 复核意见 -->
+      <view class="review-info" wx:if="{{problemInfo.reviewComment}}">
+        <view class="review-header">
+          <text class="review-label">督导复核</text>
+          <text class="review-time">{{problemInfo.reviewTime}}</text>
+        </view>
+        <view class="review-result {{problemInfo.status}}">
+          <text class="result-icon">{{problemInfo.status === 'approved' ? '✓' : '✗'}}</text>
+          <text class="result-text">{{problemInfo.status === 'approved' ? '通过' : '驳回'}}</text>
+        </view>
+        <view class="review-comment">{{problemInfo.reviewComment}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部操作（仅督导可见） -->
+  <view class="bottom-bar" wx:if="{{isSupervisor && problemInfo.status === 'fixed'}}">
+    <button class="action-btn reject" bindtap="rejectFix">驳回整改</button>
+    <button class="action-btn approve" bindtap="approveFix">通过审核</button>
+  </view>
+</view>

@@ -1,0 +1,337 @@
+.page {
+  min-height: 100vh;
+  background: #f5f5f5;
+}
+
+/* 筛选栏 */
+.filter-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: #ffffff;
+  padding: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.06);
+}
+
+.filter-tabs {
+  display: flex;
+  gap: 16rpx;
+}
+
+.filter-tab {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  background: #f5f5f5;
+  border-radius: 32rpx;
+  font-size: 26rpx;
+  color: #666666;
+  transition: all 0.3s;
+}
+
+.filter-tab.active {
+  background: #1890ff;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+/* 统计行 */
+.stats-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 24rpx;
+  background: #ffffff;
+  margin: 24rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.04);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  margin-bottom: 8rpx;
+}
+
+.stat-value.danger { color: #ff4d4f; }
+.stat-value.warning { color: #faad14; }
+.stat-value.success { color: #52c41a; }
+
+.stat-label {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.stat-divider {
+  width: 1rpx;
+  height: 60rpx;
+  background: #e8e8e8;
+}
+
+/* 问题列表 */
+.problem-list {
+  padding: 0 24rpx 24rpx;
+}
+
+.problem-card {
+  background: #ffffff;
+  border-radius: 20rpx;
+  margin-bottom: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+.problem-card.overdue {
+  border: 2rpx solid #ff4d4f;
+}
+
+/* 问题头部 */
+.problem-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 24rpx 0;
+}
+
+.category-tag {
+  background: rgba(24, 144, 255, 0.1);
+  color: #1890ff;
+  padding: 6rpx 20rpx;
+  border-radius: 8rpx;
+  font-size: 24rpx;
+}
+
+.problem-status {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.problem-status.pending {
+  background: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+}
+
+.problem-status.fixed {
+  background: rgba(250, 173, 20, 0.1);
+  color: #faad14;
+}
+
+.problem-status.approved {
+  background: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+}
+
+.status-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* 问题描述 */
+.problem-desc {
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: #333333;
+  line-height: 1.6;
+}
+
+/* 问题图片 */
+.problem-images {
+  display: flex;
+  gap: 12rpx;
+  padding: 0 24rpx 20rpx;
+}
+
+.problem-images image {
+  width: 140rpx;
+  height: 140rpx;
+  border-radius: 8rpx;
+}
+
+/* 问题元信息 */
+.problem-meta {
+  display: flex;
+  gap: 32rpx;
+  padding: 0 24rpx 20rpx;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.meta-icon {
+  font-size: 24rpx;
+}
+
+.meta-text {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+/* 整改期限 */
+.deadline-bar {
+  padding: 20rpx 24rpx;
+  background: #fffbe6;
+  border-top: 1rpx solid #ffe58f;
+}
+
+.deadline-info {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  margin-bottom: 12rpx;
+  flex-wrap: wrap;
+}
+
+.deadline-label {
+  font-size: 24rpx;
+  color: #8c6d1f;
+}
+
+.deadline-value {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #d48806;
+}
+
+.deadline-value.overdue {
+  color: #ff4d4f;
+}
+
+.deadline-tip {
+  font-size: 22rpx;
+  color: #ff4d4f;
+  background: rgba(255, 77, 79, 0.1);
+  padding: 2rpx 12rpx;
+  border-radius: 4rpx;
+}
+
+.progress-track {
+  height: 8rpx;
+  background: #ffe58f;
+  border-radius: 4rpx;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #fa8c16, #ffc53d);
+  border-radius: 4rpx;
+  transition: width 0.3s;
+}
+
+/* 整改信息 */
+.fix-info {
+  padding: 20rpx 24rpx;
+  background: #f6ffed;
+  border-top: 1rpx solid #b7eb8f;
+}
+
+.fix-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.fix-label {
+  font-size: 24rpx;
+  color: #52c41a;
+  font-weight: 500;
+}
+
+.fix-time {
+  font-size: 24rpx;
+  color: #999999;
+}
+
+.fix-desc {
+  font-size: 26rpx;
+  color: #333333;
+  line-height: 1.5;
+  margin-bottom: 16rpx;
+}
+
+.fix-images {
+  display: flex;
+  gap: 12rpx;
+}
+
+.fix-images image {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 8rpx;
+}
+
+/* 操作按钮 */
+.problem-actions {
+  padding: 20rpx 24rpx;
+  background: #fafafa;
+  border-top: 1rpx solid #f0f0f0;
+}
+
+.action-btn {
+  width: 100%;
+  height: 80rpx;
+  background: linear-gradient(135deg, #52c41a, #73d13d);
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 500;
+  border-radius: 40rpx;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 160rpx 0;
+}
+
+.empty-icon {
+  font-size: 120rpx;
+  margin-bottom: 32rpx;
+}
+
+.empty-text {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333333;
+  margin-bottom: 12rpx;
+}
+
+.empty-desc {
+  font-size: 26rpx;
+  color: #999999;
+}
+
+/* 加载更多 */
+.load-more {
+  text-align: center;
+  padding: 32rpx;
+  font-size: 26rpx;
+  color: #999999;
+}

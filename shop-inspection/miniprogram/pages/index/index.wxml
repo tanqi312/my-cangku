@@ -1,0 +1,164 @@
+<view class="page">
+  <!-- 角色切换 -->
+  <view class="role-switch">
+    <view class="role-tabs">
+      <view 
+        class="role-tab {{currentRole === 'supervisor' ? 'active' : ''}}" 
+        bindtap="switchRole" 
+        data-role="supervisor"
+      >
+        督导视角
+      </view>
+      <view 
+        class="role-tab {{currentRole === 'store_manager' ? 'active' : ''}}" 
+        bindtap="switchRole" 
+        data-role="store_manager"
+      >
+        店长视角
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日概览 -->
+  <view class="overview-section">
+    <view class="section-title">今日概览</view>
+    <view class="stats-grid">
+      <view class="stat-card primary">
+        <view class="stat-value">{{stats.today.completed}}</view>
+        <view class="stat-label">已完成巡店</view>
+        <view class="stat-desc">/ {{stats.today.total}} 计划</view>
+      </view>
+      <view class="stat-card warning">
+        <view class="stat-value">{{stats.pendingProblems}}</view>
+        <view class="stat-label">待整改问题</view>
+        <view class="stat-desc">需要及时处理</view>
+      </view>
+      <view class="stat-card success">
+        <view class="stat-value">{{stats.week.rate}}%</view>
+        <view class="stat-label">本周完成率</view>
+        <view class="stat-desc">{{stats.week.completed}} / {{stats.week.total}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 巡店进度看板 -->
+  <view class="card">
+    <view class="card-title">
+      <text>巡店进度看板</text>
+      <text class="text-secondary text-sm">近7天</text>
+    </view>
+    
+    <!-- 环形进度 -->
+    <view class="progress-ring-container">
+      <view class="progress-ring">
+        <canvas canvas-id="progressRing" id="progressRing" class="progress-canvas"></canvas>
+        <view class="progress-center">
+          <text class="progress-value">{{stats.week.rate}}%</text>
+          <text class="progress-label">完成率</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 每日进度列表 -->
+    <view class="daily-progress">
+      <view class="daily-item" wx:for="{{weekProgress}}" wx:key="date">
+        <view class="daily-date">{{item.date}}</view>
+        <view class="daily-bar">
+          <view class="daily-bar-fill" style="width: {{item.rate}}%"></view>
+        </view>
+        <view class="daily-rate">{{item.rate}}%</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 问题统计看板 -->
+  <view class="card">
+    <view class="card-title">
+      <text>问题统计看板</text>
+      <text class="text-primary text-sm" bindtap="goToProblemList">查看全部</text>
+    </view>
+    
+    <!-- 问题分布 -->
+    <view class="problem-categories">
+      <view class="category-item" wx:for="{{problemStats.categories}}" wx:key="name">
+        <view class="category-bar" style="width: {{item.percentage}}%; background: {{item.color}}"></view>
+        <view class="category-info">
+          <text class="category-name">{{item.name}}</text>
+          <text class="category-count">{{item.count}}个</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 问题状态分布 -->
+    <view class="problem-status">
+      <view class="status-item">
+        <view class="status-dot warning"></view>
+        <text class="status-label">待整改</text>
+        <text class="status-count">{{problemStats.pending}}</text>
+      </view>
+      <view class="status-item">
+        <view class="status-dot success"></view>
+        <text class="status-label">已整改</text>
+        <text class="status-count">{{problemStats.fixed}}</text>
+      </view>
+      <view class="status-item">
+        <view class="status-dot primary"></view>
+        <text class="status-label">已通过</text>
+        <text class="status-count">{{problemStats.approved}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 高频问题TOP5 -->
+  <view class="card">
+    <view class="card-title">高频问题 TOP5</view>
+    <view class="problem-list">
+      <view class="problem-item" wx:for="{{topProblems}}" wx:key="description">
+        <view class="problem-rank {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+        <view class="problem-content">
+          <text class="problem-text">{{item.description}}</text>
+          <text class="problem-count">{{item.count}}次</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速操作入口 -->
+  <view class="quick-actions" wx:if="{{currentRole === 'supervisor'}}">
+    <view class="action-btn primary" bindtap="createTask">
+      <text class="action-icon">📝</text>
+      <text class="action-text">创建巡店任务</text>
+    </view>
+    <view class="action-btn" bindtap="goToInspect" wx:if="{{pendingTask}}">
+      <text class="action-icon">🔍</text>
+      <text class="action-text">继续巡店</text>
+    </view>
+  </view>
+
+  <!-- 店长视角快捷入口 -->
+  <view class="quick-actions" wx:if="{{currentRole === 'store_manager'}}">
+    <view class="action-btn warning" bindtap="goToFixList">
+      <text class="action-icon">🔧</text>
+      <text class="action-text">待整改问题</text>
+      <text class="action-badge" wx:if="{{pendingFixCount > 0}}">{{pendingFixCount}}</text>
+    </view>
+    <view class="action-btn" bindtap="goToMyTasks">
+      <text class="action-icon">📋</text>
+      <text class="action-text">我的任务</text>
+    </view>
+  </view>
+
+  <!-- 待办事项提示 -->
+  <view class="todo-tips" wx:if="{{todoTips.length > 0}}">
+    <view class="tips-header">
+      <text class="tips-icon">⚠️</text>
+      <text>待办提醒</text>
+    </view>
+    <view class="tips-list">
+      <view class="tip-item" wx:for="{{todoTips}}" wx:key="id" bindtap="handleTip" data-id="{{item.id}}">
+        <text class="tip-text">{{item.text}}</text>
+        <text class="tip-arrow">›</text>
+      </view>
+    </view>
+  </view>
+</view>

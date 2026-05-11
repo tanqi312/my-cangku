@@ -1,0 +1,140 @@
+<view class="page">
+  <!-- 筛选条件 -->
+  <view class="filter-section">
+    <view class="filter-row">
+      <view class="filter-item">
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+          <view class="date-picker">
+            <text>{{startDate || '开始日期'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+      <text class="filter-separator">至</text>
+      <view class="filter-item">
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+          <view class="date-picker">
+            <text>{{endDate || '结束日期'}}</text>
+            <text class="arrow">›</text>
+          </view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="filter-row">
+      <picker mode="selector" range="{{stores}}" range-key="name" bindchange="onStoreChange">
+        <view class="store-picker">
+          <text>{{selectedStore ? selectedStore.name : '全部门店'}}</text>
+          <text class="arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="quick-dates">
+      <view class="quick-btn {{quickDate === 'week' ? 'active' : ''}}" bindtap="setQuickDate" data-type="week">本周</view>
+      <view class="quick-btn {{quickDate === 'month' ? 'active' : ''}}" bindtap="setQuickDate" data-type="month">本月</view>
+      <view class="quick-btn {{quickDate === 'lastMonth' ? 'active' : ''}}" bindtap="setQuickDate" data-type="lastMonth">上月</view>
+    </view>
+  </view>
+
+  <!-- 统计概览 -->
+  <view class="stats-section">
+    <view class="stat-card">
+      <view class="stat-icon">📋</view>
+      <view class="stat-info">
+        <text class="stat-value">{{stats.totalTasks}}</text>
+        <text class="stat-label">巡店次数</text>
+      </view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-icon">✅</view>
+      <view class="stat-info">
+        <text class="stat-value">{{stats.avgScore}}</text>
+        <text class="stat-label">平均得分</text>
+      </view>
+    </view>
+    <view class="stat-card">
+      <view class="stat-icon">⚠️</view>
+      <view class="stat-info">
+        <text class="stat-value">{{stats.totalProblems}}</text>
+        <text class="stat-label">发现问题</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导出选项 -->
+  <view class="export-section">
+    <view class="section-title">导出内容</view>
+    
+    <view class="export-options">
+      <view 
+        class="export-option {{selectedExport === 'inspection' ? 'active' : ''}}"
+        bindtap="selectExportType"
+        data-type="inspection"
+      >
+        <text class="option-icon">📋</text>
+        <text class="option-text">巡店记录</text>
+        <text class="option-desc">完整的巡店检查记录和评分</text>
+      </view>
+      
+      <view 
+        class="export-option {{selectedExport === 'problem' ? 'active' : ''}}"
+        bindtap="selectExportType"
+        data-type="problem"
+      >
+        <text class="option-icon">⚠️</text>
+        <text class="option-text">问题汇总</text>
+        <text class="option-desc">所有问题的统计和整改情况</text>
+      </view>
+      
+      <view 
+        class="export-option {{selectedExport === 'full' ? 'active' : ''}}"
+        bindtap="selectExportType"
+        data-type="full"
+      >
+        <text class="option-icon">📊</text>
+        <text class="option-text">完整报表</text>
+        <text class="option-desc">包含巡店记录和问题汇总</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导出格式 -->
+  <view class="format-section">
+    <view class="section-title">导出格式</view>
+    <view class="format-options">
+      <view class="format-option {{selectedFormat === 'excel' ? 'active' : ''}}" bindtap="selectFormat" data-format="excel">
+        <text class="format-icon">📊</text>
+        <text class="format-name">Excel</text>
+      </view>
+      <view class="format-option {{selectedFormat === 'pdf' ? 'active' : ''}}" bindtap="selectFormat" data-format="pdf">
+        <text class="format-icon">📄</text>
+        <text class="format-name">PDF</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 导出按钮 -->
+  <view class="export-action">
+    <button class="export-btn" bindtap="doExport" loading="{{exporting}}">
+      {{exporting ? '导出中...' : '导出报表'}}
+    </button>
+  </view>
+
+  <!-- 导出历史 -->
+  <view class="history-section" wx:if="{{exportHistory.length > 0}}">
+    <view class="section-title">导出历史</view>
+    <view class="history-list">
+      <view class="history-item" wx:for="{{exportHistory}}" wx:key="_id">
+        <view class="history-info">
+          <text class="history-name">{{item.name}}</text>
+          <text class="history-time">{{item.time}}</text>
+        </view>
+        <view class="history-actions">
+          <text class="history-btn" bindtap="downloadExport" data-id="{{item._id}}">下载</text>
+          <text class="history-btn delete" bindtap="deleteExport" data-id="{{item._id}}">删除</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

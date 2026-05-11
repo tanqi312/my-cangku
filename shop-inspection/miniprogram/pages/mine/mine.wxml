@@ -1,0 +1,74 @@
+<view class="page">
+  <!-- 用户信息 -->
+  <view class="user-section">
+    <view class="user-avatar">
+      <text class="avatar-text">{{userInfo.name || '巡'}}</text>
+    </view>
+    <view class="user-info">
+      <text class="user-name">{{userInfo.name || '督导'}}</text>
+      <text class="user-role">{{userInfo.role === 'supervisor' ? '总部督导' : '门店店长'}}</text>
+    </view>
+    <view class="switch-role-btn" bindtap="showRoleSwitch">
+      <text>切换角色</text>
+    </view>
+  </view>
+
+  <!-- 角色切换提示 -->
+  <view class="role-tip" wx:if="{{currentRole === 'supervisor'}}">
+    <text class="tip-icon">👤</text>
+    <text class="tip-text">当前为督导角色，可查看所有门店数据</text>
+  </view>
+  <view class="role-tip store" wx:else>
+    <text class="tip-icon">🏪</text>
+    <text class="tip-text">当前为店长角色，仅可查看本店数据</text>
+  </view>
+
+  <!-- 统计卡片 -->
+  <view class="stats-grid">
+    <view class="stat-card">
+      <text class="stat-value">{{stats.totalTasks}}</text>
+      <text class="stat-label">累计巡店</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{stats.totalStores}}</text>
+      <text class="stat-label">管理门店</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{stats.pendingProblems}}</text>
+      <text class="stat-label">待整改</text>
+    </view>
+    <view class="stat-card">
+      <text class="stat-value">{{stats.fixedProblems}}</text>
+      <text class="stat-label">已整改</text>
+    </view>
+  </view>
+
+  <!-- 快捷功能 -->
+  <view class="menu-section">
+    <view class="menu-item" bindtap="goToExport">
+      <text class="menu-icon">📤</text>
+      <text class="menu-text">导出报表</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goToStores">
+      <text class="menu-icon">🏪</text>
+      <text class="menu-text">门店管理</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goToSettings">
+      <text class="menu-icon">⚙️</text>
+      <text class="menu-text">系统设置</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="contactSupport">
+      <text class="menu-icon">📞</text>
+      <text class="menu-text">联系客服</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 版本信息 -->
+  <view class="version-info">
+    <text>V1.0.0</text>
+  </view>
+</view>

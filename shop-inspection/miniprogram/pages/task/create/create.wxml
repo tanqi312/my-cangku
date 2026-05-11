@@ -1,0 +1,163 @@
+<view class="page">
+  <view class="form-container">
+    <!-- 选择门店 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="required">*</text>
+        选择门店
+      </view>
+      
+      <!-- 搜索框 -->
+      <view class="search-box">
+        <input 
+          class="search-input" 
+          placeholder="搜索门店名称或区域" 
+          bindinput="onSearchStore"
+          value="{{searchKeyword}}"
+        />
+        <text class="search-icon">🔍</text>
+      </view>
+
+      <!-- 区域筛选 -->
+      <view class="region-tabs">
+        <view 
+          class="region-tab {{selectedRegion === 'all' ? 'active' : ''}}" 
+          bindtap="selectRegion" 
+          data-region="all"
+        >全部</view>
+        <view 
+          class="region-tab {{selectedRegion === region ? 'active' : ''}}" 
+          wx:for="{{regions}}" 
+          wx:key="this"
+          bindtap="selectRegion"
+          data-region="{{item}}"
+        >{{item}}</view>
+      </view>
+
+      <!-- 门店列表 -->
+      <view class="store-list">
+        <view 
+          class="store-item {{selectedStore && selectedStore._id === item._id ? 'selected' : ''}}"
+          wx:for="{{filteredStores}}"
+          wx:key="_id"
+          bindtap="selectStore"
+          data-store="{{item}}"
+        >
+          <view class="store-info">
+            <text class="store-name">{{item.name}}</text>
+            <text class="store-address">{{item.address}}</text>
+          </view>
+          <view class="store-check">
+            <text wx:if="{{selectedStore && selectedStore._id === item._id}}">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选择督导 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="required">*</text>
+        选择督导
+      </view>
+      
+      <view class="supervisor-list">
+        <view 
+          class="supervisor-item {{selectedSupervisor && selectedSupervisor._id === item._id ? 'selected' : ''}}"
+          wx:for="{{supervisors}}"
+          wx:key="_id"
+          bindtap="selectSupervisor"
+          data-supervisor="{{item}}"
+        >
+          <view class="supervisor-avatar">
+            <text>{{item.name[0]}}</text>
+          </view>
+          <view class="supervisor-info">
+            <text class="supervisor-name">{{item.name}}</text>
+            <text class="supervisor-phone">{{item.phone}}</text>
+          </view>
+          <view class="supervisor-check">
+            <text wx:if="{{selectedSupervisor && selectedSupervisor._id === item._id}}">✓</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选择日期 -->
+    <view class="form-section">
+      <view class="section-title">
+        <text class="required">*</text>
+        计划日期
+      </view>
+      
+      <picker 
+        mode="date" 
+        value="{{planDate}}" 
+        start="{{minDate}}" 
+        end="{{maxDate}}"
+        bindchange="onDateChange"
+      >
+        <view class="date-picker">
+          <text class="date-text">{{planDate || '请选择日期'}}</text>
+          <text class="date-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 选择时间 -->
+    <view class="form-section">
+      <view class="section-title">计划时间</view>
+      
+      <picker 
+        mode="time" 
+        value="{{planTime}}" 
+        start="08:00" 
+        end="20:00"
+        bindchange="onTimeChange"
+      >
+        <view class="date-picker">
+          <text class="date-text">{{planTime || '请选择时间'}}</text>
+          <text class="date-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- 备注 -->
+    <view class="form-section">
+      <view class="section-title">备注说明</view>
+      
+      <textarea 
+        class="remark-input"
+        placeholder="添加巡店说明或注意事项（选填）"
+        bindinput="onRemarkChange"
+        value="{{remark}}"
+        maxlength="200"
+      />
+      <view class="word-count">{{remark.length || 0}}/200</view>
+    </view>
+
+    <!-- 检查标准 -->
+    <view class="form-section">
+      <view class="section-title">
+        检查标准
+        <text class="section-desc">将使用默认检查标准</text>
+      </view>
+      
+      <view class="standard-preview">
+        <view class="standard-item" wx:for="{{inspectionStandards}}" wx:key="category">
+          <text class="standard-category">{{item.category}}</text>
+          <text class="standard-count">{{item.items.length}}项</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部按钮 -->
+  <view class="bottom-bar">
+    <button 
+      class="btn-submit {{isValid ? '' : 'disabled'}}" 
+      bindtap="submitTask"
+      disabled="{{!isValid}}"
+    >创建巡店任务</button>
+  </view>
+</view>

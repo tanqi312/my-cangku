@@ -1,0 +1,129 @@
+<view class="page">
+  <!-- 筛选栏 -->
+  <view class="filter-bar">
+    <view class="filter-tabs">
+      <view 
+        class="filter-tab {{filter.status === 'all' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="all"
+      >全部</view>
+      <view 
+        class="filter-tab {{filter.status === 'pending' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="pending"
+      >待巡店</view>
+      <view 
+        class="filter-tab {{filter.status === 'in_progress' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="in_progress"
+      >巡店中</view>
+      <view 
+        class="filter-tab {{filter.status === 'completed' ? 'active' : ''}}" 
+        bindtap="setFilter" 
+        data-status="completed"
+      >已完成</view>
+    </view>
+  </view>
+
+  <!-- 任务列表 -->
+  <view class="task-list" wx:if="{{tasks.length > 0}}">
+    <view class="task-card" wx:for="{{tasks}}" wx:key="_id" bindtap="goToDetail" data-id="{{item._id}}">
+      <!-- 任务头部 -->
+      <view class="task-header">
+        <view class="task-store">
+          <text class="store-icon">🏪</text>
+          <text class="store-name">{{item.storeName}}</text>
+        </view>
+        <view class="task-status {{item.status}}">{{item.statusText}}</view>
+      </view>
+
+      <!-- 任务信息 -->
+      <view class="task-info">
+        <view class="info-row">
+          <text class="info-label">计划日期</text>
+          <text class="info-value">{{item.planDate}}</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">督导</text>
+          <text class="info-value">{{item.supervisorName}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.status === 'completed'}}">
+          <text class="info-label">巡店得分</text>
+          <text class="info-value score {{item.scoreClass}}">{{item.score}}分</text>
+        </view>
+        <view class="info-row" wx:if="{{item.problemCount > 0}}">
+          <text class="info-label">发现问题</text>
+          <text class="info-value text-danger">{{item.problemCount}}个</text>
+        </view>
+      </view>
+
+      <!-- 任务操作 -->
+      <view class="task-actions">
+        <button 
+          class="action-btn {{item.status === 'pending' || item.status === 'in_progress' ? 'primary' : 'default'}}" 
+          size="mini"
+          bindtap="{{item.status === 'pending' || item.status === 'in_progress' ? 'startInspect' : 'viewReport'}}"
+          data-id="{{item._id}}"
+        >
+          {{item.status === 'pending' ? '开始巡店' : item.status === 'in_progress' ? '继续巡店' : '查看报告'}}
+        </button>
+        <button 
+          class="action-btn default" 
+          size="mini"
+          bindtap="callStore"
+          data-phone="{{item.storePhone}}"
+          wx:if="{{item.storePhone}}"
+        >联系门店</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:else>
+    <view class="empty-icon">📋</view>
+    <view class="empty-text">暂无巡店任务</view>
+    <button class="btn-create" bindtap="createTask" wx:if="{{currentRole === 'supervisor'}}">
+      创建巡店任务
+    </button>
+  </view>
+
+  <!-- 店长视图：我的任务 -->
+  <view class="my-tasks" wx:if="{{currentRole === 'store_manager'}}">
+    <view class="task-card" wx:for="{{myTasks}}" wx:key="_id" bindtap="goToDetail" data-id="{{item._id}}">
+      <!-- 类似的任务卡片，但针对店长视图优化 -->
+      <view class="task-header">
+        <view class="task-store">
+          <text class="store-icon">🏪</text>
+          <text class="store-name">{{item.storeName}}</text>
+        </view>
+        <view class="task-status {{item.status}}">{{item.statusText}}</view>
+      </view>
+
+      <view class="task-info">
+        <view class="info-row">
+          <text class="info-label">检查日期</text>
+          <text class="info-value">{{item.planDate}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.problemCount > 0}}">
+          <text class="info-label">待整改问题</text>
+          <text class="info-value text-warning">{{item.problemCount}}个</text>
+        </view>
+        <view class="info-row" wx:if="{{item.fixDeadline}}">
+          <text class="info-label">整改期限</text>
+          <text class="info-value {{isOverdue(item.fixDeadline) ? 'text-danger' : ''}}">{{item.fixDeadline}}</text>
+        </view>
+      </view>
+
+      <view class="task-actions" wx:if="{{item.problemCount > 0}}">
+        <button class="action-btn warning" size="mini" bindtap="goToFix" data-id="{{item._id}}">
+          立即整改
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 底部悬浮按钮 -->
+  <view class="fab" bindtap="createTask" wx:if="{{currentRole === 'supervisor' && tasks.length > 0}}">
+    <text class="fab-icon">+</text>
+  </view>
+</view>
