@@ -193,6 +193,120 @@ exports.main = async (event, context) => {
         return { success: true, list: result.data };
       }
       
+      // 获取检查模板列表
+      case 'getTemplates': {
+        const templates = await db.collection('inspection_templates')
+          .orderBy('name', 'asc')
+          .get();
+        
+        return { success: true, list: templates.data };
+      }
+      
+      // 获取适用的检查模板（根据门店类型）
+      case 'getApplicableTemplates': {
+        const { storeType } = data;
+        
+        let template;
+        if (storeType) {
+          template = await db.collection('inspection_templates')
+            .where({ type: storeType })
+            .limit(1)
+            .get();
+          
+          if (template.data.length === 0) {
+            template = await db.collection('inspection_templates')
+              .where({ isDefault: true })
+              .limit(1)
+              .get();
+          }
+        } else {
+          template = await db.collection('inspection_templates')
+            .where({ isDefault: true })
+            .limit(1)
+            .get();
+        }
+        
+        return { success: true, template: template.data[0] || null };
+      }
+      
+      // 获取门店类型列表
+      case 'getStoreTypes': {
+        const types = await db.collection('store_types')
+          .orderBy('name', 'asc')
+          .get();
+        
+        return { success: true, list: types.data };
+      }
+      
+      // 根据模板计算巡店得分
+      case 'calculateInspectionScore': {
+        const { templateCode, inspections } = data;
+        
+        const template = await db.collection('inspection_templates')
+          .where({ code: templateCode })
+          .limit(1)
+          .get();
+        
+        if (!template.data.length) {
+          return { success: false, error: 'Template not found' };
+        }
+        
+        const templateData = template.data[0];
+        let totalWeightedScore = 0;
+        let totalWeight = 0;
+        
+        for (const category of templateData.categories) {
+          const inspectionCategory = inspections.find(c => c.name === category.name);
+          
+          if (!inspectionCategory) continue;
+          
+          let passCount = 0;
+          let totalCount = inspectionCategory.items.length;
+          
+          for (const item of inspectionCategory.items) {
+            if (item.status === 'pass') {
+              passCount++;
+            }
+          }
+          
+          const categoryScore = totalCount > 0 ? (passCount / totalCount) * 100 : 0;
+          const weightedScore = categoryScore * (category.weight / 100);
+          
+          totalWeightedScore += weightedScore;
+          totalWeight += category.weight;
+        }
+        
+        const finalScore = totalWeight > 0 ? Math.round((totalWeightedScore / totalWeight) * 100) : 0;
+        const isPassed = finalScore >= templateData.passScore;
+        
+        return {
+          success: true,
+          data: {
+            score: finalScore,
+            passScore: templateData.passScore,
+            isPassed,
+            categories: templateData.categories.map(cat => {
+              const inspectionCategory = inspections.find(c => c.name === cat.name);
+              if (!inspectionCategory) {
+                return { name: cat.name, weight: cat.weight, score: 0, passCount: 0, totalCount: 0 };
+              }
+              
+              const passCount = inspectionCategory.items.filter(i => i.status === 'pass').length;
+              const totalCount = inspectionCategory.items.length;
+              const score = totalCount > 0 ? Math.round((passCount / totalCount) * 100) : 0;
+              
+              return {
+                name: cat.name,
+                weight: cat.weight,
+                score,
+                passCount,
+                totalCount
+              };
+            })
+          }
+        };
+      }
+      
       // 导出报表
       case 'exportReport': {
         const { startDate, endDate, storeId } = data;
